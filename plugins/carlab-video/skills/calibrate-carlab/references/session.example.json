@@ -1,0 +1,39 @@
+{
+  "reference": "encoder",
+  "tolerance_ms": 25,
+  "streams": {
+    "encoder": {
+      "kind": "encoder",
+      "path": "encoder.csv",
+      "clock_id": "board",
+      "events_ms": {
+        "flash1": 1050,
+        "flash2": 8000,
+        "flash3": 15400
+      }
+    },
+    "gyro": {
+      "kind": "gyro",
+      "path": "gyro.csv",
+      "clock_id": "board"
+    },
+    "outside": {
+      "kind": "external",
+      "path": "outside.mp4",
+      "events_ms": {
+        "flash1": 840,
+        "flash2": 7790,
+        "flash3": 15190
+      }
+    },
+    "camera": {
+      "kind": "onboard",
+      "path": "camera.avi",
+      "events_ms": {
+        "flash1": 1820,
+        "flash2": 8770,
+        "flash3": 16170
+      }
+    }
+  }
+}

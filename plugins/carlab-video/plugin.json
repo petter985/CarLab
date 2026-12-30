@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "carlab-video",
+  "version": "1.2.0",
+  "description": "从智能车比赛录像提取路线、几何尺寸与分段时间，生成 CarLab 赛道并在可用的本地仿真环境中验证。",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "智能车赛道复现",
+        "shortDescription": "从录像估算赛道参数，生成地图并核对分段时间",
+        "longDescription": "从固定机位、跟拍或车载录像整理行驶顺序，标明可见证据、估计误差与未知区域。附带地面投影和闭环赛道生成脚本。配合本机 CarLab 可验证循迹、比较分段用时并制作同步回放。",
+        "category": "Education & Research",
+        "capabilities": [],
+        "logo": "./assets/track.svg",
+        "composerIcon": "./assets/track.svg",
+        "defaultPrompt": [
+          "根据这段智能车比赛视频尽量复现赛道，给我参数和能导入 CarLab 的地图。",
+          "把这段录像与仿真按过线时刻对齐，找出差异最大的路段。",
+          "根据可见部分估算弯道半径，标出不确定的尺寸。"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name":"示例椭圆",
+  "width_m":0.45,
+  "start":[0,0,0],
+  "segments":[["line",3],["turn",180,1],["line",3],["turn",180,1]],
+  "objects":[{"primitive":0,"kind":"zebra","along":0.4}],
+  "video_start_s":5.1,
+  "gates":[["起点过线",0.4,5.5],["入弯",3,7.2],["出弯",6.14159,9.2],["再次过线","lap",13.2]],
+  "evidence":{"source":"合成测试，非实测","width_m":"假设","segments":"假设","gates":"假设"}
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarLab · 三轮车仿真</title><link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#007a67"/><g fill="none" stroke="#b6f8d9" stroke-width="3.2" stroke-linecap="round"><path d="M9 25V14Q9 8 15 8H27M16 26V16H27"/><path stroke="white" d="M23 26V23H27"/></g></svg>CarLab</div>
+  <b>三轮车仿真</b>
+  <span class="spacer"></span>
+  <a href="/editor/" id="edit">赛道拼装台 ↗</a><button id="import">导入赛道或配置</button><input hidden id="file" type="file" accept=".json"><button id="save">导出数据 ↓</button><button id="saveVideo" title="导出已计算的相机原图、处理视频和试跑数据">导出视频</button><div class="folderTools"><button id="openFolder">打开文件夹</button><button id="showFolder" title="查看保存位置、复制路径和旧记录" aria-label="查看保存位置" aria-controls="folderPanel">▾</button></div><button id="exit" title="关闭本地服务">退出</button>
+</header>
+<main>
+<aside class="card">
+  <div class="row title"><h2>试跑设置</h2><button class="link" id="defaults">还原默认</button></div>
+  <div class="scroll">
+  <div id="ringPresets" hidden>
+   <strong>新版 C · 环岛实验</strong>
+   <div class="row"><button id="tryRing" title="以本机 C 默认车模载入环岛实验版">侧环岛</button><button id="tryFinal" title="以本机 C 默认车模载入双环赛道，时限 90 秒">双环 1.6 m/s</button></div>
+   <button id="tryFast" title="加载国赛录像预设的底盘和时序，使用本机 C 环岛实验版">双环 · 4.3 m/s · 100 Hz</button>
+  </div>
+  <label>赛道<select id="map"></select></label>
+  <label>控制器<select id="mode"></select></label>
+  <small id="sourceNote" hidden></small>
+  <small id="ringNote" hidden>实验版在新版点列上选边。按 8000 脉冲/m、轮距 156 mm 估算转角。</small>
+  <div id="ringAudit" hidden title="按仿真车中心绕圆心的实际扫角计算。离开环形车道后，未完成的角度清零。"></div>
+  <div id="ringLog" hidden></div>
+  <div id="build"></div>
+  <div id="raceControls" hidden>
+   <button id="racePreset">走马观碑 · 录像预设</button>
+   <details id="timing" open>
+    <summary>首圈过线对照 · 秒</summary>
+    <input id="movieFile" type="file" accept="video/mp4" hidden>
+    <div class="row"><button class="link" id="pickMovie">选择本次 MP4 同步回看</button><button class="link" id="closeMovie" hidden>移除</button></div>
+    <video id="movie" muted playsinline hidden></video>
+    <div class="row" id="timingBar"><b id="lapClock"></b><button class="link" id="splitMode">看分段用时</button></div>
+    <small id="timingNote"></small>
+    <div id="splits"></div>
+    <label><input type="checkbox" id="ghost"> 显示紫点 · 录像进度估计</label>
+    <small>紫点按录像路标时间匀速插值，与橙色仿真车独立。尺寸、坡高和动力均为估计。</small>
+   </details>
+  </div>
+  <div id="zouPanel" hidden><small>走马观碑 · 循迹复现，未加载分类模型。比赛配置缺失，以下为仿真假设。</small><div class="row"><button id="adapted">仿真参数</button><button id="stock">源码默认值</button></div></div>
+  <div id="settings"></div>
+  </div>
+  <div class="apply"><button id="apply">应用并重置</button></div>
+</aside>
+<section class="center">
+ <div class="mapbox">
+  <div class="mapbar row"><span class="dot"></span><b id="trackname">准备赛道</b><span id="len"></span><span class="spacer"></span><button id="follow">跟车</button><button id="place">放置起点</button></div>
+  <canvas id="mapview"></canvas>
+  <div id="manual" hidden>停车后点动 · 不计分 <button id="left">左转</button> <button id="forward">前进</button> <button id="back">后退</button> <button id="right">右转</button> <button id="restore">回停车点</button></div>
+  <div class="mapfooter row"><span><i></i>实际轨迹</span><span class="dash">参考中线</span><span id="baseLegend" hidden>橙色 · 基准轨迹</span><span class="spacer"></span><span id="progress"></span></div>
+ </div>
+ <div class="card measures" id="metrics"></div>
+ <div class="card plots">
+   <div class="row title"><h2>实时曲线</h2><select id="signal"><option value="err">横向偏差 · cm</option><option value="angle">视觉角 · °</option><option value="yaw">角速度 · °/s</option><option value="speed">车速 · m/s</option><option value="pwm_l">左右 PWM</option><option value="pitch_deg">坡桥俯仰 · °</option><option value="height_cm">离地高度 · cm</option></select><span class="spacer"></span><button id="baseline" class="link">设为基准 A</button></div>
+   <canvas id="chart"></canvas>
+   <div id="comparison">点击曲线查看对应帧</div>
+ </div>
+</section>
+<section class="card right">
+ <div class="row title"><h2>车载视觉</h2><span class="spacer"></span><span id="fps"></span></div>
+ <div class="camera"><div><strong>相机输入</strong><small id="dimensions">188 × 120</small></div><img id="raw" alt="相机灰度图"></div>
+ <div class="camera"><div><strong id="processed">逆透视与识别</strong><small id="legend">左右线 / 中线 / 预瞄</small></div><img id="overlay" alt="控制器处理图"></div>
+ <div id="detail"></div><div class="row jumps"><button class="link" id="issue" title="首次偏差超过 10 cm、附着受限、停车或偏离路线">定位首次异常</button><button class="link" id="peak" title="定位已计算帧中横向偏差绝对值最大的一帧">最大偏差</button><button class="link" hidden id="departure">首次偏离</button><button class="link" hidden id="returned">重回路线</button></div>
+</section>
+</main>
+<footer>
+ <div class="row controls">
+ <button id="play" class="primary">▶　开始</button>
+ <button id="replay" title="从首帧播放已计算的记录，未跑完时接着计算">从头回放</button>
+ <button id="prev" title="上一帧（←）">❮</button><button id="next" title="下一帧（→）">❯</button><button id="reset">↺ 重置</button>
+ <select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+ <div class="timeline"><div class="row"><b id="state">正在启动</b><span class="spacer"></span><span id="clock" title="当前时间 · 当前帧 / 已计算帧。导出包含预先计算的帧。">0.00 s</span></div><input id="time" type="range" min="0" max="0" value="0"></div>
+ <button id="finish">快速跑完 ⇥</button>
+ </div>
+</footer>
+<section id="folderPanel" aria-label="保存位置" hidden>
+ <div class="row"><strong id="folderLabel" role="status"></strong><span class="spacer"></span><button id="hideFolder" aria-label="关闭保存位置">×</button></div>
+ <input id="folderPath" aria-label="文件夹路径" readonly spellcheck="false">
+ <div class="row folderActions">
+  <button id="openSaved">打开文件夹</button><button id="copyFolder">复制路径</button>
+  <span class="spacer"></span><button id="allRuns">全部记录</button><button id="legacyRuns" hidden>旧记录</button>
+ </div>
+ <button id="rebuildVideo" hidden>补导最近一次视频</button>
+ <div id="folderStatus" role="status"></div>
+ <small id="keepNote">单次试跑保留最近 5 次，更早的自动移到回收站。</small>
+</section>
+<div id="notice" role="status" hidden></div>
+<script src="/ui/app.js"></script>
+</body></html>
